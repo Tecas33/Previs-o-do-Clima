@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Previsão do Tempo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+
+<body class="bg-gradient-to-r from-blue-500 via-indigo-600 to-purple-600 min-h-screen flex items-center justify-center font-sans">
+
+    
+  <div class="bg-white shadow-2xl rounded-xl p-8 w-full max-w-lg">
+    <h1 class="text-3xl font-bold text-center text-indigo-700 mb-8">Previsão do Tempo</h1>
+    <!-- Cabeçalho -->
+    <div class="flex items-center gap-2 mb-6">
+      <input class="input-cidade w-full border-2 border-indigo-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        type="text" placeholder="Digite o nome da cidade...">
+      <button class="botao-buscar bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition"
+        onclick="cliqueiNoBotao()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </div>
+
+    <!-- Cidade -->
+    <h2 class="cidade text-2xl font-bold text-center text-indigo-700 mb-6">Tempo em:</h2>
+
+    <!-- Caixa média -->
+    <div class="caixa-media flex items-center justify-between bg-gray-100 p-4 rounded-lg shadow-inner mb-6">
+      <img src="https://openweathermap.org/img/wn/04n.png" class="imagem w-20 h-20" alt="">
+      <div class="direita text-right">
+        <p class="tempo text-3xl font-bold text-indigo-600">0ºC</p>
+        <span class="texto-previsao text-gray-700">Nublado</span>
+      </div>
+    </div>
+
+    <!-- Caixa menor -->
+    <div class="caixa-menor grid grid-cols-2 gap-4">
+      <div class="card bg-indigo-50 p-4 rounded-lg shadow">
+        <p class="font-semibold text-indigo-700 flex items-center gap-2">
+          <i class="fa-solid fa-temperature-high"></i> Temp Max
+        </p>
+        <span class="temp-max text-gray-800">0ºC</span>
+      </div>
+      <div class="card bg-indigo-50 p-4 rounded-lg shadow">
+        <p class="font-semibold text-indigo-700 flex items-center gap-2">
+          <i class="fa-solid fa-temperature-low"></i> Temp Min
+        </p>
+        <span class="temp-min text-gray-800">0ºC</span>
+      </div>
+      <div class="card bg-indigo-50 p-4 rounded-lg shadow">
+        <p class="font-semibold text-indigo-700 flex items-center gap-2">
+          <i class="fa-solid fa-droplet"></i> Umidade
+        </p>
+        <span class="umidade text-gray-800">0%</span>
+      </div>
+      <div class="card bg-indigo-50 p-4 rounded-lg shadow">
+        <p class="font-semibold text-indigo-700 flex items-center gap-2">
+          <i class="fa-solid fa-wind"></i> Vento
+        </p>
+        <span class="vento text-gray-800">0m/s</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chave = "0e0de6f7e171f5932516bbdf9d1899a7";
+
+    function colocarDadosNaTela(dados) {
+      document.querySelector(".cidade").innerHTML = "Tempo em: " + dados.name;
+      document.querySelector(".tempo").innerHTML = Math.floor(dados.main.temp) + "ºC";
+      document.querySelector(".texto-previsao").innerHTML = dados.weather[0].description;
+      document.querySelector(".umidade").innerHTML = dados.main.humidity + "%";
+      document.querySelector(".temp-max").innerHTML = Math.floor(dados.main.temp_max) + "ºC";
+      document.querySelector(".temp-min").innerHTML = Math.floor(dados.main.temp_min) + "ºC";
+      document.querySelector(".vento").innerHTML = dados.wind.speed + " m/s";
+
+      const icone = dados.weather[0].icon;
+      document.querySelector(".imagem").src =
+        `https://openweathermap.org/img/wn/${icone}@2x.png`;
+    }
+
+    async function buscarCidade(cidade) {
+      const dados = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${cidade}&appid=${chave}&lang=pt_br&units=metric`)
+        .then(resposta => resposta.json());
+
+      colocarDadosNaTela(dados);
+    }
+
+    function cliqueiNoBotao() {
+      const cidade = document.querySelector(".input-cidade").value;
+      if (cidade) {
+        buscarCidade(cidade);
+      }
+    }
+  </script>
+</body>
+
+</html>
